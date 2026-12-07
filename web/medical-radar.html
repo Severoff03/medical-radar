@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Medical Radar — все визиты за минимум поездок</title>
+<style>
+:root{
+  --bg:#f3f6f8;--surface:#fff;--surface-2:#f7fafb;--line:#e3e9ee;--text:#0f1d2b;--muted:#5d6b79;--faint:#8996a3;
+  --primary:#0f766e;--primary-2:#0d9488;--primary-soft:#e2f4f1;--on-primary:#fff;
+  --warn:#9a5b00;--warn-soft:#fff4dc;--danger:#b42318;--danger-soft:#fdecea;--ok:#147a3d;--ok-soft:#e6f6ec;
+  --info:#1d5fbf;--info-soft:#e8f0fd;
+  --radius:18px;--radius-s:12px;--shadow:0 1px 2px rgba(16,32,48,.05),0 6px 20px rgba(16,32,48,.06);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1218;--surface:#121c24;--surface-2:#16222c;--line:#22313d;--text:#e7eef3;--muted:#9fb0bd;--faint:#73848f;
+  --primary:#2dd4bf;--primary-2:#14b8a6;--primary-soft:#123a37;--on-primary:#04211e;
+  --warn:#f5c26b;--warn-soft:#3a2c12;--danger:#ff8a80;--danger-soft:#3b1a18;--ok:#6fdc97;--ok-soft:#133222;
+  --info:#8ab4ff;--info-soft:#162a47;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--font);min-height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--primary-2);outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:760px;margin:0 auto;padding:12px 16px 10px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#0f766e,#22c3a6);display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3)}
+.logo svg{width:24px;height:24px}
+.brand b{display:block;font-size:17px;letter-spacing:-.01em}
+.brand span{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tab{border:0;background:none;border-radius:10px;min-height:48px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:12.5px;font-weight:600;position:relative;transition:background .18s,color .18s}
+.tab svg.i{width:19px;height:19px}
+.tab[aria-selected=true]{background:var(--primary-soft);color:var(--primary)}
+.tab .dot{position:absolute;top:7px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--ok);border:2px solid var(--surface)}
+.tab .dot.warn{background:#f59e0b}
+@media (min-width:560px){.tab{flex-direction:row;gap:8px;font-size:14px}.tab .dot{top:8px;right:8px}}
+
+main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+.view{animation:fade .22s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1{font-size:24px;line-height:1.2;letter-spacing:-.02em;margin:4px 0 4px}
+h2{font-size:17px;line-height:1.3;margin:0}
+h3{font-size:15px;margin:0}
+.lead{color:var(--muted);margin:0 0 16px}
+.muted{color:var(--muted)}.faint{color:var(--faint)}.small{font-size:14px}.xs{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card-h p{margin:2px 0 0}
+.stack>*+*{margin-top:10px}
+.row{display:flex;align-items:center;gap:10px}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.sep{height:1px;background:var(--line);margin:14px -16px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:var(--radius-s);border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:15px;text-decoration:none;color:var(--text);transition:transform .08s,background .15s,border-color .15s;max-width:100%;text-align:center;line-height:1.25}
+.btn:active{transform:scale(.98)}
+.btn:hover{border-color:color-mix(in srgb,var(--primary) 40%,var(--line))}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--primary-2);border-color:var(--primary-2)}
+.btn-soft{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
+.btn-ghost{background:none;border-color:transparent;color:var(--primary)}
+.btn-danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,var(--line));background:none}
+.btn-block{width:100%}
+.btn-lg{min-height:56px;font-size:17px;border-radius:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:none;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:hover{background:var(--surface-2)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns>.btn{flex:1 1 160px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s,color .15s}
+.chip svg.i{width:16px;height:16px}
+.chip[aria-pressed=true]{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 45%,transparent);color:var(--primary);font-weight:600}
+.chip.add{border-style:dashed;color:var(--muted)}
+.chip.add:hover{color:var(--primary);border-color:var(--primary)}
+.chip .sub{font-size:12px;color:var(--muted);font-weight:400}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.badge svg.i{width:14px;height:14px}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.info{background:var(--info-soft);color:var(--info)}
+.badge.pri{background:var(--primary-soft);color:var(--primary)}
+
+.note{display:flex;gap:10px;padding:12px 14px;border-radius:14px;font-size:14.5px;line-height:1.45;margin-bottom:14px}
+.note svg.i{margin-top:1px}
+.note.info{background:var(--info-soft);color:var(--info)}
+.note.warn{background:var(--warn-soft);color:var(--warn)}
+.note.ok{background:var(--ok-soft);color:var(--ok)}
+.note.danger{background:var(--danger-soft);color:var(--danger)}
+.note p{margin:0}.note b{font-weight:700}
+.note .btn{margin-top:8px;min-height:38px;padding:6px 12px;font-size:14px}
+
+/* list of visits */
+.list{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:12px;transition:background .15s}
+.item:first-child{border-top:0}
+.item:hover{background:var(--surface-2)}
+.ava{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.item .t{font-weight:600;line-height:1.3}
+.item .s{font-size:13.5px;color:var(--muted);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.item .chev{color:var(--faint)}
+.empty{text-align:center;padding:26px 12px}
+.empty .art{width:64px;height:64px;border-radius:20px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;margin:0 auto 12px}
+.empty .art svg{width:32px;height:32px}
+.empty p{margin:4px auto 0;max-width:340px;color:var(--muted)}
+
+/* form */
+label.f{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.help{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.4}
+.input{width:100%;min-height:48px;padding:11px 14px;border-radius:var(--radius-s);border:1px solid var(--line);background:var(--surface-2);font-size:16px;transition:border-color .15s,box-shadow .15s}
+.input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+textarea.input{min-height:110px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px}
+.field+.field{margin-top:16px}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface-2);overflow:hidden;width:max-content}
+.stepper button{width:48px;height:48px;border:0;background:none;font-size:22px;color:var(--primary)}
+.stepper output{min-width:86px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>*{min-width:0}
+input[type=date].input{min-width:0;padding-left:10px;padding-right:8px}
+@media (max-width:380px){.two{grid-template-columns:1fr}}
+
+.switch{position:relative;width:50px;height:30px;border-radius:999px;border:0;background:var(--line);flex:none;transition:background .18s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.switch[aria-checked=true]{background:var(--primary)}
+.switch[aria-checked=true]::after{transform:translateX(20px)}
+
+/* availability */
+.days{display:flex;flex-direction:column}
+.day{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);min-height:56px}
+.day:first-child{border-top:0}
+.day .dn{width:34px;font-weight:700}
+.day .dn.we{color:var(--danger)}
+.day .times{display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;min-width:0}
+.day .times input{flex:0 1 100px;width:100px;min-width:0;min-height:42px;padding:6px 8px;text-align:center;font-variant-numeric:tabular-nums}
+.day .off{flex:1;text-align:right;color:var(--faint);font-size:14px}
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.week-strip div{height:8px;border-radius:4px;background:var(--line)}
+.week-strip div.on{background:var(--primary)}
+
+/* data steps */
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps>li{position:relative;padding:0 0 18px 46px;counter-increment:s}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-weight:700;display:grid;place-items:center}
+.steps>li::after{content:"";position:absolute;left:15px;top:36px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child{padding-bottom:0}.steps>li:last-child::after{display:none}
+.steps h3{margin:4px 0 4px}
+.steps p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+details.more{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);margin-top:10px}
+details.more summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:8px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary .chev{margin-left:auto;transition:transform .18s}
+details.more[open] summary .chev{transform:rotate(90deg)}
+details.more .in{padding:0 14px 14px;font-size:14.5px}
+details.more ol{margin:6px 0 10px;padding-left:20px}details.more li{margin:4px 0}
+.bm{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;background:var(--primary);color:var(--on-primary);font-weight:700;text-decoration:none;cursor:grab}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface-2);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+
+/* plan */
+.ready{list-style:none;margin:0 0 4px;padding:0}
+.ready li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.ready li:first-child{border-top:0}
+.ready .st{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--faint)}
+.ready .st.ok{background:var(--ok-soft);color:var(--ok)}
+.ready .st svg.i{width:18px;height:18px}
+.ready .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.hero{background:linear-gradient(135deg,#0f766e,#14967f 55%,#22b8a0);color:#fff;border:0}
+.hero .stat{background:rgba(255,255,255,.14)}
+.hero .stat span{color:rgba(255,255,255,.82)}
+.hero h2{color:#fff}
+.hero p{color:rgba(255,255,255,.88);margin:4px 0 14px}
+.dayc{padding:0;overflow:hidden}
+.dayc .dh{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.cal{width:48px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center;overflow:hidden;flex:none}
+.cal i{display:block;font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;background:var(--primary);color:var(--on-primary);padding:2px 0}
+.cal b{display:block;font-size:20px;line-height:1.35;font-variant-numeric:tabular-nums}
+.dh .t{font-weight:700;line-height:1.25}
+.dh .s{font-size:13.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tl{list-style:none;margin:0;padding:6px 16px 10px}
+.vis{display:grid;grid-template-columns:62px 1fr auto;gap:10px;padding:10px 0;align-items:start}
+.vis .tm{font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.vis .tm small{display:block;font-weight:500;color:var(--faint);font-size:12.5px}
+.vis .bd{border-left:3px solid var(--primary);padding-left:12px;min-width:0}
+.vis .bd .t{font-weight:600;line-height:1.3}
+.vis .bd .d{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.vis .bd .m{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gap{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--faint);padding:0 0 0 72px}
+.gap::before{content:"";width:2px;height:16px;background:repeating-linear-gradient(var(--line) 0 3px,transparent 3px 6px)}
+.miss .item{cursor:default}
+.loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 10px;text-align:center}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--primary-soft);border-top-color:var(--primary);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* sheet */
+.backdrop{position:fixed;inset:0;background:rgba(8,18,26,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:bd .2s ease-out}
+@keyframes bd{from{opacity:0}}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:up .26s cubic-bezier(.2,.9,.3,1);box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (min-width:600px){.backdrop{align-items:center}.sheet{border-radius:22px;max-height:88dvh}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.sheet-f{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--surface);padding:14px 0 4px;margin-top:18px;display:flex;gap:10px}
+.sheet-f .btn{flex:1}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:60;background:#13212d;color:#fff;padding:12px 16px;border-radius:14px;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{background:none;border:0;color:#5eead4;font-weight:700;padding:4px 2px}
+footer{max-width:760px;margin:0 auto;padding:0 16px 32px;color:var(--faint);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12 19 5"/><path d="M19.4 9.6A8 8 0 1 1 14.4 4.4"/><path d="M15.5 11.3a4 4 0 1 1-2.8-2.8"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></div>
+      <div><b>Medical Radar</b><span>Все визиты к врачам — за минимум поездок</span></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Разделы" id="tabs"></nav>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer>Данные хранятся только в этом браузере. Запись к врачу оформляется в личном кабинете клиники.</footer>
+<div id="sheet-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =================== planner (ported 1:1 from planner.mjs) =================== */
+const moscow = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function clinicNow(date = new Date()) { const [day, clk] = moscow.format(date).split(' '); return { day, minute: parseTime(clk) }; }
+function addDays(day, offset) { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); }
+function weekDay(day) { return (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7; }
+function parseTime(value) { if (!/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(value)) return NaN; const [h, m] = value.split(':').map(Number); return h * 60 + m; }
+function clock(minutes) { return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`; }
+function parseSlots(text) {
+  const entries = [], errors = [];
+  text.split(/\r?\n/).forEach((line, index) => {
+    if (!line.trim()) return;
+    const match = line.trim().match(/^(\d{4}-\d\d-\d\d|\d{1,2}\.\d{1,2}\.\d{4})[\s,;]+(.+)$/);
+    const parts = match?.[1].split('.');
+    const day = parts?.length === 3 ? `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}` : match?.[1];
+    const date = new Date(`${day}T12:00:00Z`);
+    const time = match?.[2].trim().split(/[\s,;]+/).map(parseTime);
+    if (!day || Number.isNaN(+date) || date.toISOString().slice(0, 10) !== day || time.some(Number.isNaN)) { errors.push(index + 1); return; }
+    entries.push(...time.map(start => ({ day, start })));
+  });
+  const unique = new Map(entries.map(e => [`${e.day}/${e.start}`, e]));
+  return { entries: [...unique.values()], errors };
+}
+const normalize = v => v.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim().replace(/\s+/g, ' ');
+const MAX_VISIT_GAP = 40, DEFAULT_EXPERIENCE = 2, DEFAULT_RATING = 4.8, FALLBACK_RATING = 4.7;
+function score(count, days, largestDay, relaxed, waiting, dateCost) { return [-count, days, -largestDay, relaxed, waiting, dateCost]; }
+function compare(l, r) { for (let i = 0; i < l.length; i++) if (l[i] !== r[i]) return l[i] - r[i]; return 0; }
+function planVisits({ requests, groups, branches, availability, from, to, now = clinicNow(), source }, budgetMs = 2400) {
+  const endTime = performance.now() + budgetMs;
+  const candidates = requests.map(() => []);
+  const explanations = requests.map(() => ({ imported: 0, upcoming: 0, branch: 0, qualified: 0 }));
+  const indexes = new Map(requests.map((r, i) => [r.id, i]));
+  for (const group of groups) {
+    const index = indexes.get(group.request);
+    if (index === undefined) continue;
+    const request = requests[index], stats = explanations[index];
+    const minimumRating = request.rating === DEFAULT_RATING && request.allowRatingFallback ? FALLBACK_RATING : request.rating;
+    for (const slot of group.entries) {
+      stats.imported++;
+      if (slot.day < from || slot.day > to || slot.day < now.day || (slot.day === now.day && slot.start <= now.minute)) continue;
+      stats.upcoming++;
+      if (!branches.includes(group.branch)) continue;
+      stats.branch++;
+      if (request.experience > 0 && (group.experience == null || group.experience < request.experience)) continue;
+      if (minimumRating > 0 && (group.rating == null || group.rating < minimumRating)) continue;
+      stats.qualified++;
+      const end = slot.start + (slot.duration ?? group.duration ?? request.duration);
+      if (!availability[weekDay(slot.day)].some(([s, e]) => s <= slot.start && end <= e)) continue;
+      candidates[index].push({ ...slot, doctor: group.doctor, profile: group.profile, branch: group.branch,
+        experience: group.experience, rating: group.rating, end, gap: request.gap,
+        request: request.id, title: request.title, specialty: group.specialtyId || normalize(request.specialty || request.title),
+        relaxedRating: group.rating != null && group.rating < request.rating,
+        dateCost: (Date.parse(slot.day) - Date.parse(from)) / 86400000 * 1440 + slot.start });
+    }
+  }
+  const tasks = candidates.filter(s => s.length).map(slots => {
+    const eq = new Map();
+    for (const slot of slots) { const key = JSON.stringify([slot.day, slot.branch, slot.start, slot.end, slot.specialty]); const o = eq.get(key); if (!o || (slot.rating ?? 0) > (o.rating ?? 0)) eq.set(key, slot); }
+    return [...eq.values()].sort((a, b) => a.dateCost - b.dateCost || Number(a.relaxedRating) - Number(b.relaxedRating));
+  }).sort((a, b) => a.length - b.length);
+  const minDates = Array(tasks.length + 1).fill(0);
+  for (let i = tasks.length - 1; i >= 0; i--) minDates[i] = minDates[i + 1] + tasks[i][0].dateCost;
+  const byDay = new Map(), selected = [];
+  let best = [], bestScore = score(0, 0, 0, 0, 0, 0), interrupted = false, steps = 0;
+  function search(index, largestDay, relaxed, waiting, wideGaps, dateCost) {
+    if ((steps++ & 255) === 0 && performance.now() > endTime) interrupted = true;
+    if (interrupted) return;
+    const current = score(selected.length, byDay.size, largestDay, relaxed, waiting, dateCost);
+    if (!wideGaps && compare(current, bestScore) < 0) { best = [...selected]; bestScore = current; }
+    const remaining = tasks.length - index, possible = selected.length + remaining;
+    if (!remaining || possible < best.length || wideGaps > remaining) return;
+    if (possible === best.length && byDay.size > bestScore[1]) return;
+    if (possible === best.length && byDay.size === bestScore[1]) {
+      const lp = largestDay + remaining;
+      if (lp < -bestScore[2]) return;
+      if (lp === -bestScore[2] && relaxed > bestScore[3]) return;
+      if (lp === -bestScore[2] && relaxed === bestScore[3] && bestScore[4] === 0 && dateCost + minDates[index] >= bestScore[5]) return;
+    }
+    const slots = tasks[index];
+    for (const existingDay of [true, false]) {
+      if (!existingDay && possible === best.length && byDay.size >= bestScore[1]) break;
+      for (const slot of slots) {
+        if (interrupted) return;
+        const visits = byDay.get(slot.day);
+        if (Boolean(visits) !== existingDay || (visits && visits[0].branch !== slot.branch)) continue;
+        if (visits?.some(v => v.specialty === slot.specialty)) continue;
+        const nextIndex = visits?.findIndex(v => v.start >= slot.start) ?? -1;
+        const position = nextIndex < 0 ? (visits?.length ?? 0) : nextIndex;
+        const before = visits?.[position - 1], after = visits?.[position];
+        if (before && before.end + before.gap > slot.start) continue;
+        if (after && slot.end + slot.gap > after.start) continue;
+        const waitBefore = before ? slot.start - before.end : 0;
+        const waitAfter = after ? after.start - slot.end : 0;
+        const previousWait = before && after ? after.start - before.end : 0;
+        const nextWideGaps = wideGaps + Number(waitBefore > MAX_VISIT_GAP) + Number(waitAfter > MAX_VISIT_GAP) - Number(previousWait > MAX_VISIT_GAP);
+        if (visits) visits.splice(position, 0, slot); else byDay.set(slot.day, [slot]);
+        selected.push(slot);
+        search(index + 1, Math.max(largestDay, visits?.length ?? 1), relaxed + Number(slot.relaxedRating), waiting + waitBefore + waitAfter - previousWait, nextWideGaps, dateCost + slot.dateCost);
+        selected.pop();
+        if (visits) visits.splice(position, 1); else byDay.delete(slot.day);
+      }
+    }
+    search(index + 1, largestDay, relaxed, waiting, wideGaps, dateCost);
+  }
+  search(0, 0, 0, 0, 0, 0);
+  best.sort((a, b) => a.day.localeCompare(b.day) || a.start - b.start);
+  const planned = new Set(best.map(v => v.request));
+  const missing = requests.flatMap((request, index) => {
+    if (planned.has(request.id)) return [];
+    const s = explanations[index];
+    const reason = !s.imported ? (source?.[request.id] || 'Клиника не вернула свободное время для этого визита.')
+      : !s.upcoming ? 'Нет будущих вариантов в выбранном периоде.'
+      : !s.branch ? 'Нет вариантов в выбранных филиалах.'
+      : !s.qualified ? 'Стаж или рейтинг врачей не проходит фильтр.'
+      : !candidates[index].length ? 'Приём целиком не помещается в удобное вам время.'
+      : 'Варианты не помещаются в план с заданными паузами и филиалами.';
+    return [{ id: request.id, title: request.title, reason }];
+  });
+  return { visits: best, missing, days: bestScore[1], waiting: bestScore[4], relaxed: bestScore[3], interrupted };
+}
+
+/* =================== bookmarklet: runs inside lk.fdoctor.ru =================== */
+function radarGrab() { (async () => {
+  const old = document.getElementById('mr-overlay'); if (old) old.remove();
+  const box = document.createElement('div'); box.id = 'mr-overlay';
+  box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(8,18,26,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:16px/1.45 -apple-system,Segoe UI,Roboto,sans-serif';
+  const card = document.createElement('div');
+  card.style.cssText = 'background:#fff;color:#0f1d2b;border-radius:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)';
+  box.appendChild(card); document.body.appendChild(box);
+  const close = () => box.remove();
+  const btn = (id, label, primary) => '<button id="' + id + '" style="display:block;width:100%;margin-top:10px;min-height:50px;border-radius:14px;border:' + (primary ? '0' : '1px solid #d5dde3') + ';background:' + (primary ? '#0f766e' : '#fff') + ';color:' + (primary ? '#fff' : '#0f1d2b') + ';font:600 16px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer">' + label + '</button>';
+  const show = html => { card.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0f766e,#22c3a6)"></div><b style="font-size:18px">Medical Radar</b></div>' + html; };
+  const on = (id, fn) => { const el = card.querySelector('#' + id); if (el) el.onclick = fn; };
+  if (location.origin !== 'https://lk.fdoctor.ru') {
+    show('<p>Закладка работает в личном кабинете клиники. Откройте кабинет, войдите и нажмите закладку ещё раз.</p>' + btn('mgo', 'Открыть кабинет', 1) + btn('mx', 'Закрыть'));
+    on('mgo', () => { location.href = 'https://lk.fdoctor.ru/'; }); on('mx', close); return;
+  }
+  const token = localStorage.getItem('auth-token'), pid = Number(localStorage.getItem('auth-pid')), device = localStorage.getItem('deviceUuid');
+  if (!token || !pid || !device) { show('<p>Похоже, вы ещё не вошли в кабинет. Войдите и нажмите закладку снова.</p>' + btn('mx', 'Понятно', 1)); on('mx', close); return; }
+  const ask = err => new Promise(resolve => {
+    show((err ? '<p style="color:#b42318;margin:0 0 8px">' + err + '</p>' : '') + '<p style="margin:0 0 10px">Вставьте запрос, скопированный в Medical Radar:</p><textarea id="mrq" placeholder="Нажмите и удерживайте → Вставить" style="width:100%;height:110px;box-sizing:border-box;border:1px solid #d5dde3;border-radius:12px;padding:10px;font:14px ui-monospace,Consolas,monospace"></textarea>' + btn('mok', 'Загрузить расписание', 1) + btn('mx', 'Отмена'));
+    const ta = card.querySelector('#mrq');
+    on('mok', () => resolve(ta.value)); on('mx', () => { close(); resolve(null); });
+    try { navigator.clipboard.readText().then(t => { if (t && t.indexOf('"radar"') >= 0 && !ta.value) ta.value = t; }).catch(() => {}); } catch (e) {}
+  });
+  let req, err = '';
+  for (;;) {
+    const raw = await ask(err); if (raw == null) return;
+    try { req = JSON.parse(raw.trim()); if (req.radar === 'request' && Array.isArray(req.requests) && Array.isArray(req.dates)) break; } catch (e) {}
+    err = 'Это не похоже на запрос Medical Radar. Скопируйте его в приложении ещё раз.';
+  }
+  const requests = req.requests, dates = req.dates;
+  let done = 0;
+  const progress = () => show('<p style="margin:0 0 12px">Загружаю расписание из кабинета…</p><div style="height:10px;border-radius:5px;background:#e2f4f1;overflow:hidden"><div style="height:100%;width:' + Math.round(done / requests.length * 100) + '%;background:#0f766e;transition:width .3s"></div></div><p style="color:#5d6b79;font-size:14px;margin:10px 0 0">Готово ' + done + ' из ' + requests.length + '. Не закрывайте страницу.</p>');
+  progress();
+  const api = 'https://lk-web-api.fdoctor.ru/api/fdma2/';
+  const headers = { 'Content-Type': 'application/json', Device: device, Platform: 'web', Version: '2.0.0', Build: '0.0.1', Long: '37,61556', Lat: '55,75222', pid: String(pid), AccessToken: token };
+  const norm = (v = '') => String(v ?? '').toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const requested = new Set(dates);
+  const nameOf = d => [d.last_name, d.first_name, d.middle_name].filter(Boolean).join(' ');
+  const batches = []; for (let i = 0; i < dates.length; i += 7) batches.push(dates.slice(i, i + 7));
+  let signedOut = false;
+  async function read(path, query = {}, body) {
+    const url = new URL(path, api); url.search = new URLSearchParams({ ...query, pid });
+    let response;
+    try { response = await fetch(url, { headers, method: body ? 'POST' : 'GET', redirect: 'error', body: body ? JSON.stringify({ ...body, pid }) : undefined, signal: AbortSignal.timeout(18000) }); }
+    catch (e) { throw Object.assign(new Error('timeout'), { retry: true }); }
+    const data = await response.json();
+    if (response.status === 401 || response.status === 403 || data.error_code === 1) signedOut = true;
+    if (!response.ok || data.error || !data.response) throw Object.assign(new Error('failed'), { retry: !signedOut && (response.status === 408 || response.status >= 500 || Number(data.error_code) === 4) });
+    return data.response;
+  }
+  async function readR(path, query, body) {
+    try { return await read(path, query, body); }
+    catch (e) { if (!e.retry || signedOut) throw e; await new Promise(r => setTimeout(r, 250)); return read(path, query, body); }
+  }
+  const branches = {};
+  function branchOf(clinic) {
+    if (!clinic) return null;
+    const label = norm(clinic.title), abbr = clinic.abbr ?? '';
+    let id = null;
+    if (/госпит/.test(label) || /^гц\b/i.test(abbr) || /^гц-/i.test(abbr)) id = 'hospital';
+    else if (/^центр медицины 18$/.test(label) || /^цм-ф18$/i.test(abbr)) id = '18';
+    else id = /^(?:поликлиника|филиал) (\d+)(?: |$)/.exec(label)?.[1] || /^ф(\d+)$/i.exec(abbr)?.[1] || ('c' + (clinic.id ?? label));
+    if (!branches[id]) branches[id] = { name: clinic.title || id, addr: clinic.address || clinic.addr || '' };
+    return id;
+  }
+  const aliases = new Map([['дерматолог', ['дерматолог косметолог', 'дерматолог косметолог космет центр', 'дерматовенеролог']], ['узи', ['узд', 'ультразвуковая диагностика']], ['экг', ['функц диагностика', 'кардиолог']], ['лор', ['оториноларинголог']], ['окулист', ['офтальмолог']], ['ортопед', ['травматолог ортопед']]]);
+  const dur = v => { const d = Number(v); return Number.isInteger(d) && d > 0 && d <= 360 ? d : undefined; };
+  const groups = new Map();
+  function collect(response, request) {
+    for (const row of response.schedules ?? []) {
+      if (!row.doctor || !row.specialty) continue;
+      const doctor = nameOf(row.doctor); if (!doctor) continue;
+      const years = String(row.doctor.experience ?? '').match(/\b(\d{1,2})\b\s*(?:лет|год)/i)?.[1];
+      const value = Number(String(row.doctor.rating ?? '').replace(',', '.'));
+      const rating = value > 0 && value <= 5 ? value : null;
+      for (const quant of row.quants ?? []) {
+        const branch = branchOf(quant.clinic); if (!branch) continue;
+        const entries = [];
+        for (const slot of quant.schedules ?? []) {
+          const m = /^(\d{4}-\d\d-\d\d)T([01]\d|2[0-3]):([0-5]\d)/.exec(slot.dt_start ?? '');
+          if (!m || !requested.has(m[1])) continue;
+          entries.push([m[1], Number(m[2]) * 60 + Number(m[3]), dur(slot.duration) ?? dur(response.duration) ?? null]);
+        }
+        if (!entries.length) continue;
+        const sid = String(row.specialty.id);
+        const key = JSON.stringify([request.id, sid, branch, row.doctor.id ?? doctor]);
+        if (!groups.has(key)) groups.set(key, { r: request.id, s: sid, d: doctor, b: branch, x: years == null ? null : Number(years), g: rating, e: new Map() });
+        const slots = groups.get(key).e;
+        for (const e of entries) slots.set(e.join('/'), e);
+      }
+    }
+  }
+  let catalog;
+  try { const data = await readR('specs-personalized/'); if (!Array.isArray(data.specs)) throw new Error('no specs'); catalog = data.specs.filter(s => s.available !== false); }
+  catch (e) { show('<p>' + (signedOut ? 'Сессия кабинета истекла. Войдите заново и повторите.' : 'Кабинет клиники сейчас не отвечает. Попробуйте чуть позже.') + '</p>' + btn('mx', 'Закрыть', 1)); on('mx', close); return; }
+  const source = {}, lookup = new Map();
+  let partial = false, completed = 0;
+  async function match(request) {
+    const title = norm(request.title), query = norm(request.specialty || request.title);
+    const labels = new Set([query, ...(aliases.get(query) ?? [])]);
+    const matches = catalog.filter(s => labels.has(norm(s.title)));
+    if (matches.length) return matches.map(spec => ({ spec, service: query === 'экг' || (request.specialty && title !== query) ? title : '' }));
+    const term = request.specialty || request.title;
+    if (!lookup.has(query)) lookup.set(query, readR('scheduler/search/', { search: term, limit: 7, offset: 0 }));
+    const data = await lookup.get(query);
+    const doctors = (data.doctors ?? []).filter(row => row.doctor && norm(nameOf(row.doctor)) === query);
+    if (doctors.length) return doctors.flatMap(row => (row.specializations ?? []).filter(spec => catalog.some(i => i.id === spec.id)).map(spec => ({ spec, doctor: row.doctor.id, service: '' })));
+    const service = (data.services ?? []).find(i => norm(i.title ?? i.name) === title);
+    if (service) { const ids = new Set((service.specializations ?? []).map(s => Number(s.id ?? s))); return catalog.filter(s => ids.has(Number(s.id))).map(spec => ({ spec, service: title })); }
+    return [];
+  }
+  function selectReferral(referrals, service) {
+    const usable = referrals.filter(i => !i.is_comment_required && !i.is_multi_select && !/платн|самооплат/.test(norm(i.title)));
+    if (service) return usable.find(i => norm(i.title) === service);
+    return usable.find(i => i.is_auto_select) ?? (usable.length === 1 ? usable[0] : usable.find(i => /^прием врача/.test(norm(i.title))));
+  }
+  async function activeClinics(spec, doctor, referral) {
+    try { const data = await read('clinics/v2/', {}, { specializations: [spec.id], doctor_id: doctor, referrals_list: [referral] });
+      return Array.isArray(data.clinics) && data.clinics.length ? data.clinics.map(c => { branchOf(c); return c.id; }).filter(Boolean) : null; }
+    catch (e) { return null; }
+  }
+  async function load(request) {
+    let matched;
+    try { matched = await match(request); } catch (e) { partial = true; source[request.id] = 'Не удалось загрузить специальности. Повторите загрузку.'; return; }
+    if (!matched.length) { completed++; source[request.id] = 'Клиника не нашла такую специальность. Уточните название, как в кабинете.'; return; }
+    let hadReferral = false, received = false, failed = false;
+    for (const { spec, doctor, service } of matched) {
+      if (signedOut) break;
+      try {
+        const info = await readR('scheduler/v2/referrals/', { spec: spec.id, ...(doctor ? { doctor } : {}) });
+        const referral = selectReferral(info.referrals ?? [], service);
+        if (!referral) continue;
+        hadReferral = true;
+        const clinics = await activeClinics(spec, doctor, referral);
+        if (clinics?.length === 0) continue;
+        for (const batch of batches) {
+          if (signedOut) break;
+          try {
+            const data = await readR('scheduler/v2/search_kvants/', {}, { specs: [spec.id], doctor, dates: batch, clinics: clinics ?? [], day_part: 0, referrals_list: [referral] });
+            if (!Array.isArray(data.schedules)) throw new Error('no schedules');
+            received = true; collect(data, request);
+          } catch (e) { failed = true; }
+        }
+      } catch (e) { failed = true; }
+    }
+    if (failed) partial = true;
+    if (received || !failed) completed++;
+    source[request.id] = failed ? 'Не все данные клиники загрузились. Повторите загрузку.' : hadReferral ? 'В кабинете нет свободного времени на выбранные даты.' : 'В кабинете нужно уточнить услугу или основание для записи.';
+  }
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(2, requests.length) }, async () => {
+    while (!signedOut && next < requests.length) { await load(requests[next++]); done++; progress(); }
+  }));
+  if (signedOut) { show('<p>Сессия кабинета истекла. Войдите заново и нажмите закладку ещё раз.</p>' + btn('mx', 'Закрыть', 1)); on('mx', close); return; }
+  if (!completed && partial) { show('<p>Кабинет клиники не ответил. Попробуйте ещё раз через пару минут.</p>' + btn('mx', 'Закрыть', 1)); on('mx', close); return; }
+  const out = [...groups.values()].map(g => ({ ...g, e: [...g.e.values()] }));
+  const total = out.reduce((n, g) => n + g.e.length, 0);
+  const text = JSON.stringify({ radar: 'slots', v: 1, at: new Date().toISOString(), requested: requests.map(r => r.id), dates: [dates[0], dates[dates.length - 1]], groups: out, branches, source, partial });
+  show('<p style="margin:0 0 6px"><b>Готово!</b> Найдено ' + total + ' свободных окон у ' + out.length + ' врачей.</p>' + (partial ? '<p style="color:#9a5b00;font-size:14px;margin:0 0 6px">Часть данных не загрузилась — план может быть неполным.</p>' : '') + '<p style="color:#5d6b79;font-size:14px;margin:0">Скопируйте результат и вставьте его в Medical Radar на вкладке «Расписание».</p>' + btn('mcp', 'Скопировать результат', 1) + '<textarea id="mrt" readonly style="width:100%;height:70px;margin-top:10px;box-sizing:border-box;border:1px solid #d5dde3;border-radius:12px;padding:8px;font:12px ui-monospace,Consolas,monospace;color:#5d6b79"></textarea>' + btn('mx', 'Закрыть'));
+  const ta = card.querySelector('#mrt'); ta.value = text;
+  on('mx', close);
+  on('mcp', async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
+    const b = card.querySelector('#mcp'); b.textContent = ok ? 'Скопировано ✓ Вернитесь в Medical Radar' : 'Выделите текст ниже и скопируйте вручную'; b.style.background = ok ? '#147a3d' : '#9a5b00';
+  });
+})(); }
+
+/* =================== app =================== */
+const KEY = 'medical-radar-v1';
+const DAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const PALETTE = [['#e2f4f1', '#0f766e'], ['#e8f0fd', '#1d5fbf'], ['#fdeee6', '#b4461b'], ['#f1eafd', '#6a3fc1'], ['#fff4dc', '#8a5a00'], ['#fde8ef', '#b02a5b'], ['#e6f6ec', '#147a3d']];
+const PRESETS = [
+  { title: 'Терапевт' }, { title: 'Кардиолог' }, { title: 'Невролог' }, { title: 'Эндокринолог' }, { title: 'Гастроэнтеролог' },
+  { title: 'Окулист' }, { title: 'ЛОР' }, { title: 'Дерматолог' }, { title: 'Хирург' }, { title: 'Уролог' }, { title: 'Гинеколог' },
+  { title: 'Ортопед' }, { title: 'ЭКГ', duration: 15 }, { title: 'УЗИ' },
+];
+const AV_PRESETS = {
+  any: { label: 'Любое время', days: Array(7).fill([[420, 1320]]) },
+  work: { label: 'Будни днём', days: [...Array(5).fill([[480, 1200]]), [], []] },
+  morning: { label: 'Утром', days: Array(7).fill([[420, 720]]) },
+  evening: { label: 'После работы', days: [...Array(5).fill([[1080, 1320]]), [[540, 1260]], [[540, 1260]]] },
+  weekend: { label: 'Выходные', days: [[], [], [], [], [], [[540, 1260]], [[540, 1260]]] },
+};
+const today = () => clinicNow().day;
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = v => JSON.parse(JSON.stringify(v));
+const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return m > 10 && m < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
+
+function defaults() {
+  const t = today();
+  return { v: 1, requests: [], from: t, to: addDays(t, 13), availability: clone(AV_PRESETS.any.days), excluded: [], data: null, manual: {}, plan: null };
+}
+let storageOk = true;
+function load() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { storageOk = false; }
+  s = Object.assign(defaults(), s || {});
+  const t = today();
+  if (s.to < t) { s.from = t; s.to = addDays(t, 13); }
+  if (s.from < t) s.from = t;
+  return s;
+}
+const state = load();
+let ui = { tab: 'visits', planning: false };
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageOk = false; } }
+
+/* ---------- icons ---------- */
+const P = {
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cloud: '<path d="M12 13v8M8.5 17.5 12 21l3.5-3.5"/><path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/>',
+  route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M20 6 9 17l-5-5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>', star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>', pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>', alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', calplus: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/>',
+  paste: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  spark: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>', share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  coffee: '<path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/>', edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+
+/* ---------- derived ---------- */
+function dateList() { const out = []; for (let d = state.from; d <= state.to && out.length < 62; d = addDays(d, 1)) out.push(d); return out; }
+function branchName(id) {
+  if (id === 'manual') return 'Указано вручную';
+  return state.data?.branches?.[id]?.name || (id === 'hospital' ? 'Госпитальный центр' : /^\d+$/.test(id) ? 'Филиал ' + id : id);
+}
+function allBranches() { return Object.keys(state.data?.branches || {}).sort((a, b) => (+a || 999) - (+b || 999) || branchName(a).localeCompare(branchName(b), 'ru')); }
+function availDays() { return state.availability.filter(d => d.length).length; }
+function manualGroups() {
+  const out = [];
+  for (const r of state.requests) {
+    const text = state.manual[r.id]; if (!text?.trim()) continue;
+    const { entries } = parseSlots(text);
+    if (entries.length) out.push({ request: r.id, specialtyId: 'manual-' + r.id, doctor: 'Время указано вручную', branch: 'manual', experience: 99, rating: 5, entries });
+  }
+  return out;
+}
+function dataGroups() {
+  return (state.data?.groups || []).map(g => ({ request: g.r, specialtyId: g.s, doctor: g.d, branch: g.b, experience: g.x, rating: g.g, entries: g.e.map(([day, start, duration]) => ({ day, start, duration: duration ?? undefined })) }));
+}
+function dataAgeMin() { return state.data ? Math.round((Date.now() - Date.parse(state.data.at)) / 60000) : null; }
+function notLoaded() { if (!state.data) return state.requests.filter(r => !state.manual[r.id]?.trim()); const s = new Set(state.data.requested || []); return state.requests.filter(r => !s.has(r.id) && !state.manual[r.id]?.trim()); }
+function signature() { return JSON.stringify([state.requests, state.from, state.to, state.availability, state.excluded, state.data?.at, state.manual]); }
+function readiness() {
+  const hasData = !!state.data || state.requests.some(r => state.manual[r.id]?.trim());
+  return [
+    { key: 'visits', ok: state.requests.length > 0, title: 'Визиты', text: state.requests.length ? `${state.requests.length} ${plural(state.requests.length, 'визит', 'визита', 'визитов')}` : 'Добавьте врачей и обследования' },
+    { key: 'time', ok: availDays() > 0, title: 'Удобное время', text: `${fmtShort(state.from)} – ${fmtShort(state.to)} · ${availDays()} ${plural(availDays(), 'день', 'дня', 'дней')} в неделю` },
+    { key: 'data', ok: hasData, title: 'Расписание клиники', text: state.data ? (state.data.demo ? 'Демо-данные' : `Обновлено ${ago(dataAgeMin())}`) : hasData ? 'Время указано вручную' : 'Загрузите из личного кабинета' },
+  ];
+}
+
+/* ---------- format ---------- */
+const fmtShort = d => new Date(d + 'T12:00:00Z').toLocaleDateString('ru', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
+const fmtLong = d => { const s = new Date(d + 'T12:00:00Z').toLocaleDateString('ru', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); return s[0].toUpperCase() + s.slice(1); };
+function ago(min) { if (min == null) return ''; if (min < 1) return 'только что'; if (min < 60) return `${min} мин назад`; const h = Math.round(min / 60); if (h < 24) return `${h} ч назад`; const d = Math.round(h / 24); return `${d} ${plural(d, 'день', 'дня', 'дней')} назад`; }
+const durTxt = m => m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч${m % 60 ? ' ' + (m % 60) + ' мин' : ''}`;
+const durShort = m => m < 60 ? `${m}м` : `${Math.floor(m / 60)}ч${m % 60 ? ' ' + (m % 60) + 'м' : ''}`;
+function avaColor(title) { let h = 0; for (const c of title) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function ava(title) { const [bg, fg] = avaColor(title); return `<div class="ava" style="background:${bg};color:${fg}" aria-hidden="true">${esc(title.trim()[0]?.toUpperCase() || '?')}</div>`; }
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, action, fn) {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span>${esc(msg)}</span>` + (action ? `<button type="button">${esc(action)}</button>` : '');
+  if (action) t.querySelector('button').onclick = () => { fn(); t.classList.remove('show'); };
+  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), action ? 6000 : 3200);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+}
+
+/* ---------- render: shell ---------- */
+const TABS = [['visits', 'Визиты', 'list'], ['time', 'Время', 'clock'], ['data', 'Расписание', 'cloud'], ['plan', 'План', 'route']];
+function renderTabs() {
+  const r = Object.fromEntries(readiness().map(x => [x.key, x.ok]));
+  document.getElementById('tabs').innerHTML = TABS.map(([k, label, icon]) => {
+    let dot = '';
+    if (k === 'data' && state.data && !state.data.demo && dataAgeMin() > 180) dot = '<span class="dot warn" aria-hidden="true"></span>';
+    else if (k !== 'plan' && r[k]) dot = '<span class="dot" aria-hidden="true"></span>';
+    else if (k === 'plan' && state.plan?.visits?.length) dot = '<span class="dot" aria-hidden="true"></span>';
+    return `<button class="tab" role="tab" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${ic(icon)}<span>${label}</span>${dot}</button>`;
+  }).join('');
+}
+function render() {
+  renderTabs();
+  const main = document.getElementById('main');
+  main.innerHTML = `<div class="view">${({ visits: vVisits, time: vTime, data: vData, plan: vPlan })[ui.tab]()}</div>`;
+  if (!storageOk) main.insertAdjacentHTML('afterbegin', `<div class="note warn">${ic('alert')}<p>Браузер не даёт сохранять данные — после закрытия страницы настройки сбросятся.</p></div>`);
+}
+function go(tab) { ui.tab = tab; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); try { history.replaceState(null, '', '#' + tab); } catch (e) {} }
+
+/* ---------- view: visits ---------- */
+function reqMeta(r) {
+  const m = [`<span class="num">${r.duration} мин</span>`];
+  if (r.experience > 0) m.push(`стаж от ${r.experience} ${plural(r.experience, 'года', 'лет', 'лет')}`);
+  if (r.rating > 0) m.push(`${ic('star')}<span class="num">от ${String(r.rating).replace('.', ',')}</span>`);
+  return m.join('<span aria-hidden="true">·</span>');
+}
+function vVisits() {
+  const added = new Set(state.requests.map(r => normalize(r.title)));
+  const presets = PRESETS.filter(p => !added.has(normalize(p.title)));
+  const list = state.requests.length ? `<ul class="list">${state.requests.map(r => {
+    const manual = state.manual[r.id]?.trim() ? `<span class="badge info">${ic('edit')}вручную</span>` : '';
+    return `<li class="item" data-act="edit" data-id="${r.id}" tabindex="0" role="button" aria-label="Изменить: ${esc(r.title)}">${ava(r.title)}<div class="grow"><div class="t">${esc(r.title)}${r.specialty ? ` <span class="faint xs">· ${esc(r.specialty)}</span>` : ''}</div><div class="s">${reqMeta(r)} ${manual}</div></div>${ic('chev', 'chev')}</li>`;
+  }).join('')}</ul>` : `<div class="empty"><div class="art">${ic('list')}</div><h2>Пока пусто</h2><p>Добавьте врачей и обследования, которые нужно пройти. Начните с подсказок ниже.</p></div>`;
+  return `
+  <h1>Что нужно пройти?</h1>
+  <p class="lead">Radar подберёт время так, чтобы приехать в клинику как можно меньше раз.</p>
+  <section class="card" aria-labelledby="vh">
+    <div class="card-h"><h2 id="vh">Мои визиты ${state.requests.length ? `<span class="badge pri num">${state.requests.length}</span>` : ''}</h2>
+      <button class="btn btn-soft" data-act="new">${ic('plus')}Добавить</button></div>
+    ${list}
+  </section>
+  ${presets.length ? `<section class="card"><h2 style="margin-bottom:4px">Быстро добавить</h2><p class="muted small" style="margin:0 0 12px">Нажмите, чтобы добавить с настройками по умолчанию</p>
+    <div class="chips">${presets.map(p => `<button class="chip add" data-act="preset" data-title="${esc(p.title)}">${ic('plus')}${esc(p.title)}</button>`).join('')}</div></section>` : ''}
+  ${state.requests.length ? `<button class="btn btn-primary btn-block btn-lg" data-act="tab" data-tab="time">Дальше: удобное время ${ic('chev')}</button>` : ''}`;
+}
+
+/* ---------- editor sheet ---------- */
+function newRequest(p = {}) { return { id: uid(), title: p.title || '', specialty: p.specialty || '', duration: p.duration || 30, gap: p.gap ?? 10, experience: p.experience ?? DEFAULT_EXPERIENCE, rating: p.rating ?? DEFAULT_RATING, fallback: p.fallback ?? true }; }
+let draft = null, draftManual = '', draftIsNew = false;
+function openEditor(id) {
+  const r = state.requests.find(x => x.id === id);
+  draftIsNew = !r; draft = r ? clone(r) : newRequest(); draftManual = r ? (state.manual[r.id] || '') : '';
+  renderSheet(); setTimeout(() => document.getElementById('f-title')?.focus({ preventScroll: true }), 60);
+}
+function chipGroup(name, opts, val) { return `<div class="chips" role="group">${opts.map(([v, l]) => `<button type="button" class="chip" data-act="dchip" data-name="${name}" data-val="${v}" aria-pressed="${String(v) === String(val)}">${l}</button>`).join('')}</div>`; }
+function renderSheet() {
+  const d = draft, slots = parseSlots(draftManual);
+  document.getElementById('sheet-root').innerHTML = `
+  <div class="backdrop" data-act="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-h"><h2 id="sh-t">${draftIsNew ? 'Новый визит' : 'Визит'}</h2><button class="icon-btn" data-act="close" aria-label="Закрыть">${ic('x')}</button></div>
+    <div class="field"><label class="f" for="f-title">Врач или обследование</label>
+      <input class="input" id="f-title" data-d="title" value="${esc(d.title)}" placeholder="Например, Кардиолог" autocomplete="off" list="dl-pre">
+      <datalist id="dl-pre">${PRESETS.map(p => `<option value="${esc(p.title)}">`).join('')}</datalist></div>
+    <div class="field"><label class="f" for="f-spec">Специальность в кабинете <span class="faint">(необязательно)</span></label>
+      <input class="input" id="f-spec" data-d="specialty" value="${esc(d.specialty)}" placeholder="Например, УЗИ" autocomplete="off">
+      <div class="help">Нужна, если название услуги отличается от специальности: «УЗИ щитовидной железы» → «УЗИ».</div></div>
+    <div class="field two">
+      <div><span class="f" style="display:block;font-weight:600;font-size:14.5px;margin-bottom:6px">Длительность</span>
+        <div class="stepper"><button type="button" data-act="step" data-k="duration" data-s="-5" aria-label="Меньше">−</button><output>${d.duration} мин</output><button type="button" data-act="step" data-k="duration" data-s="5" aria-label="Больше">+</button></div></div>
+      <div><span class="f" style="display:block;font-weight:600;font-size:14.5px;margin-bottom:6px">Пауза после</span>
+        <div class="stepper"><button type="button" data-act="step" data-k="gap" data-s="-5" aria-label="Меньше">−</button><output>${d.gap} мин</output><button type="button" data-act="step" data-k="gap" data-s="5" aria-label="Больше">+</button></div></div>
+    </div>
+    <div class="help">Пауза — запас времени, чтобы дойти до следующего кабинета.</div>
+    <div class="field"><span class="f" style="display:block;font-weight:600;font-size:14.5px;margin-bottom:8px">Стаж врача</span>
+      ${chipGroup('experience', [[0, 'Любой'], [1, 'от 1 года'], [2, 'от 2 лет'], [5, 'от 5 лет'], [10, 'от 10 лет']], d.experience)}</div>
+    <div class="field"><span class="f" style="display:block;font-weight:600;font-size:14.5px;margin-bottom:8px">Рейтинг врача</span>
+      ${chipGroup('rating', [[0, 'Любой'], [4.5, '4,5+'], [4.7, '4,7+'], [4.8, '4,8+'], [4.9, '4,9+']], d.rating)}
+      ${d.rating === DEFAULT_RATING ? `<div class="row" style="margin-top:12px"><div class="grow small">Если нет врачей с 4,8+, допускать 4,7</div><button type="button" class="switch" role="switch" aria-checked="${d.fallback}" data-act="dswitch" aria-label="Допускать рейтинг 4,7"></button></div>` : ''}</div>
+    <details class="more" ${draftManual.trim() ? 'open' : ''}><summary>${ic('edit')}Указать время вручную ${ic('chev', 'chev')}</summary><div class="in">
+      <p class="muted" style="margin:0 0 8px">Если запись уже известна или кабинет недоступен. Одна строка — один день: дата и время через пробел.</p>
+      <textarea class="input" id="f-manual" data-d="manual" placeholder="14.12.2026 09:00 09:30&#10;2026-12-15 18:00">${esc(draftManual)}</textarea>
+      <div class="help" id="f-manual-help">${manualHelp(slots)}</div></div></details>
+    <div class="sheet-f">
+      ${draftIsNew ? '' : `<button class="btn btn-danger" data-act="del" style="flex:0 0 auto" aria-label="Удалить визит">${ic('trash')}</button>`}
+      <button class="btn" data-act="close">Отмена</button><button class="btn btn-primary" data-act="save-req">${draftIsNew ? 'Добавить' : 'Сохранить'}</button>
+    </div>
+  </div></div>`;
+}
+function manualHelp(s) { if (!draftManual.trim()) return 'Пример: <code>14.12.2026 09:00 09:30</code>'; return s.errors.length ? `<span style="color:var(--danger)">Не понял строки: ${s.errors.join(', ')}. Формат: дата, затем время ЧЧ:ММ.</span>` : `<span style="color:var(--ok)">Распознано вариантов: ${s.entries.length}</span>`; }
+function closeSheet() { document.getElementById('sheet-root').innerHTML = ''; draft = null; }
+function saveDraft() {
+  const title = draft.title.trim();
+  if (!title) { const el = document.getElementById('f-title'); el.focus(); el.style.borderColor = 'var(--danger)'; toast('Укажите врача или обследование'); return; }
+  draft.title = title; draft.specialty = draft.specialty.trim();
+  const i = state.requests.findIndex(r => r.id === draft.id);
+  if (i >= 0) state.requests[i] = draft; else state.requests.push(draft);
+  if (draftManual.trim()) state.manual[draft.id] = draftManual; else delete state.manual[draft.id];
+  save(); closeSheet(); render(); toast(i >= 0 ? 'Изменения сохранены' : `«${title}» добавлен`);
+}
+
+/* ---------- view: time ---------- */
+function vTime() {
+  const days = Math.round((Date.parse(state.to) - Date.parse(state.from)) / 864e5) + 1;
+  const presetKey = Object.entries(AV_PRESETS).find(([, p]) => JSON.stringify(p.days) === JSON.stringify(state.availability))?.[0];
+  const branches = allBranches();
+  return `
+  <h1>Когда вам удобно?</h1>
+  <p class="lead">Radar предложит только то время, которое подходит.</p>
+  <section class="card" aria-labelledby="th1">
+    <div class="card-h"><div><h2 id="th1">Период</h2><p class="muted small num">${fmtLong(state.from)} — ${fmtLong(state.to)} · ${days} ${plural(days, 'день', 'дня', 'дней')}</p></div></div>
+    <div class="chips" style="margin-bottom:14px">${[[7, 'Неделя'], [14, '2 недели'], [30, 'Месяц']].map(([n, l]) => `<button class="chip" data-act="range" data-n="${n}" aria-pressed="${state.from === today() && days === n}">${l}</button>`).join('')}</div>
+    <div class="two"><div><label class="f" for="t-from">С</label><input class="input num" type="date" id="t-from" data-bind="from" value="${state.from}" min="${today()}"></div>
+      <div><label class="f" for="t-to">По</label><input class="input num" type="date" id="t-to" data-bind="to" value="${state.to}" min="${state.from}" max="${addDays(state.from, 61)}"></div></div>
+  </section>
+  <section class="card" aria-labelledby="th2">
+    <div class="card-h"><h2 id="th2">Удобные часы</h2></div>
+    <div class="chips" style="margin-bottom:8px">${Object.entries(AV_PRESETS).map(([k, p]) => `<button class="chip" data-act="avp" data-k="${k}" aria-pressed="${presetKey === k}">${p.label}</button>`).join('')}</div>
+    <div class="days">${state.availability.map((iv, i) => {
+      const on = iv.length > 0, [a, b] = iv[0] || [480, 1260];
+      return `<div class="day"><span class="dn ${i > 4 ? 'we' : ''}">${DAY_NAMES[i]}</span>
+        <button class="switch" role="switch" aria-checked="${on}" data-act="dayon" data-i="${i}" aria-label="${DAY_NAMES[i]}: ${on ? 'подходит' : 'не подходит'}"></button>
+        ${on ? `<div class="times"><input class="input" type="time" step="300" value="${clock(a)}" data-bind="day" data-i="${i}" data-p="0" aria-label="${DAY_NAMES[i]}, с"><span class="faint">–</span><input class="input" type="time" step="300" value="${clock(b)}" data-bind="day" data-i="${i}" data-p="1" aria-label="${DAY_NAMES[i]}, до"></div>` : '<span class="off">не подходит</span>'}</div>`;
+    }).join('')}</div>
+  </section>
+  <section class="card" aria-labelledby="th3">
+    <div class="card-h"><div><h2 id="th3">Филиалы</h2><p class="muted small">${branches.length ? 'Снимите отметку с тех, куда ездить неудобно' : 'Список появится после загрузки расписания'}</p></div></div>
+    ${branches.length ? `<div class="chips">${branches.map(b => { const on = !state.excluded.includes(b); return `<button class="chip" data-act="branch" data-b="${esc(b)}" aria-pressed="${on}">${on ? ic('check') : ''}${esc(branchName(b))}</button>`; }).join('')}</div>`
+      : `<button class="btn btn-soft" data-act="tab" data-tab="data">${ic('cloud')}Загрузить расписание</button>`}
+  </section>
+  <button class="btn btn-primary btn-block btn-lg" data-act="tab" data-tab="${state.data ? 'plan' : 'data'}">${state.data ? 'Дальше: подобрать план' : 'Дальше: расписание клиники'} ${ic('chev')}</button>`;
+}
+
+/* ---------- view: data ---------- */
+let bmCache;
+function bookmarkletHref() { return bmCache ??= 'javascript:' + encodeURIComponent('(' + radarGrab.toString() + ')()'); }
+function requestPayload() {
+  return JSON.stringify({ radar: 'request', v: 1, requests: state.requests.map(r => ({ id: r.id, title: r.title, specialty: r.specialty })), dates: dateList() });
+}
+function vData() {
+  const d = state.data, age = dataAgeMin(), missingReq = notLoaded();
+  let status;
+  if (d) {
+    const total = d.groups.reduce((n, g) => n + g.e.length, 0);
+    const docs = new Set(d.groups.map(g => g.d)).size;
+    const stale = !d.demo && age > 180;
+    status = `<section class="card">
+      <div class="card-h"><div><h2>${d.demo ? 'Демо-расписание' : 'Расписание загружено'}</h2><p class="muted small">${d.demo ? 'Выдуманные данные, чтобы посмотреть, как всё работает' : `${ago(age)} · ${fmtShort(d.dates[0])} – ${fmtShort(d.dates[1])}`}</p></div>
+        <span class="badge ${d.demo ? 'info' : stale ? 'warn' : 'ok'}">${d.demo ? 'демо' : stale ? 'устарело' : 'актуально'}</span></div>
+      <div class="stats"><div class="stat"><b>${total}</b><span>${plural(total, 'окно', 'окна', 'окон')}</span></div><div class="stat"><b>${docs}</b><span>${plural(docs, 'врач', 'врача', 'врачей')}</span></div><div class="stat"><b>${allBranches().length}</b><span>${plural(allBranches().length, 'филиал', 'филиала', 'филиалов')}</span></div></div>
+      ${d.partial ? `<div class="note warn" style="margin:12px 0 0">${ic('alert')}<p>Часть данных не загрузилась. Лучше повторить загрузку.</p></div>` : ''}
+      ${stale ? `<div class="note warn" style="margin:12px 0 0">${ic('clock')}<p>Свободное время быстро разбирают — обновите расписание перед записью.</p></div>` : ''}
+      ${missingReq.length ? `<div class="note info" style="margin:12px 0 0">${ic('info')}<p>Нет данных для: <b>${missingReq.map(r => esc(r.title)).join(', ')}</b>. Загрузите расписание заново.</p></div>` : ''}
+      <div class="btns" style="margin-top:14px"><button class="btn btn-danger" data-act="clear-data">${ic('trash')}${d.demo ? 'Убрать демо' : 'Удалить'}</button><button class="btn btn-primary" data-act="tab" data-tab="plan">${ic('route')}К плану</button></div>
+    </section>`;
+  } else status = '';
+  const canReq = state.requests.length > 0;
+  return `
+  <h1>Расписание клиники</h1>
+  <p class="lead">Свободное время берётся из вашего личного кабинета «Фэмили Доктор». Логин и пароль остаются только на сайте клиники.</p>
+  ${status}
+  <section class="card" aria-labelledby="dh">
+    <div class="card-h"><h2 id="dh">${d && !d.demo ? 'Обновить из кабинета' : 'Загрузить из кабинета'}</h2></div>
+    ${canReq ? '' : `<div class="note info">${ic('info')}<p>Сначала добавьте визиты — запрос строится по ним.<br><button class="btn btn-soft" data-act="tab" data-tab="visits">Добавить визиты</button></p></div>`}
+    <ol class="steps">
+      <li><h3>Скопируйте запрос</h3><p>В нём только список визитов и даты — без личных данных.</p>
+        <button class="btn btn-primary" data-act="copy-req" ${canReq ? '' : 'disabled'}>${ic('copy')}Скопировать и открыть кабинет</button></li>
+      <li><h3>Нажмите закладку «Радар» в кабинете</h3><p>Войдите в lk.fdoctor.ru, откройте закладку и вставьте запрос. Через минуту появится кнопка «Скопировать результат».</p>
+        <details class="more"><summary>${ic('bookmark')}Как установить закладку (один раз) ${ic('chev', 'chev')}</summary><div class="in">
+          <b>На компьютере</b>
+          <p class="muted" style="margin:4px 0 8px">Перетащите кнопку на панель закладок браузера:</p>
+          <a class="bm" href="${esc(bookmarkletHref())}" data-act="bm-click" id="bm-link" draggable="true">${ic('bookmark')}Радар</a>
+          <div class="sep" style="margin:14px 0"></div>
+          <b>На телефоне (Chrome)</b>
+          <ol><li>Нажмите кнопку ниже — код закладки скопируется.</li><li>Добавьте любую страницу в закладки (☆), затем откройте «Закладки» → «Изменить».</li><li>Название — <b>Радар</b>, в поле адреса вставьте скопированный код.</li><li>В кабинете наберите «Радар» в адресной строке и выберите закладку.</li></ol>
+          <button class="btn btn-soft" data-act="copy-bm">${ic('copy')}Скопировать код закладки</button>
+        </div></details></li>
+      <li><h3>Вставьте результат сюда</h3><p>Вернитесь в эту вкладку и вставьте скопированное.</p>
+        <textarea class="input" id="paste-box" placeholder="Нажмите и удерживайте → Вставить" aria-label="Результат из кабинета"></textarea>
+        <div class="btns" style="margin-top:10px"><button class="btn btn-primary" data-act="import">${ic('paste')}Загрузить расписание</button></div></li>
+    </ol>
+  </section>
+  ${d ? '' : `<section class="card"><div class="row" style="align-items:flex-start"><div class="ava" style="background:var(--info-soft);color:var(--info)">${ic('spark')}</div><div class="grow"><h2>Хотите сначала посмотреть?</h2><p class="muted small" style="margin:4px 0 12px">Включите демо-расписание — Radar построит пример плана.</p><button class="btn btn-soft" data-act="demo">Попробовать на демо-данных</button></div></div></section>`}`;
+}
+
+/* ---------- view: plan ---------- */
+function vPlan() {
+  const r = readiness(), ready = r.every(x => x.ok);
+  if (ui.planning) return `<div class="card"><div class="loading"><div class="spin" role="progressbar" aria-label="Идёт подбор"></div><h2>Подбираю лучший план…</h2><p class="muted" style="margin:0">Перебираю варианты, чтобы уложить визиты в минимум дней.</p></div></div>`;
+  const p = state.plan, changed = p && p.sig !== signature();
+  const checklist = `<section class="card"><h2 style="margin-bottom:6px">${ready ? 'Всё готово к подбору' : 'Осталось немного'}</h2>
+    <ul class="ready">${r.map(x => `<li><span class="st ${x.ok ? 'ok' : ''}">${x.ok ? ic('check') : ic('chev')}</span><div class="grow"><div style="font-weight:600">${x.title}</div><div class="muted small">${esc(x.text)}</div></div><button class="btn ${x.ok ? 'btn-ghost' : 'btn-soft'}" data-act="tab" data-tab="${x.key}">${x.ok ? 'Изменить' : 'Открыть'}</button></li>`).join('')}</ul>
+    <button class="btn btn-primary btn-block btn-lg" data-act="plan" ${ready ? '' : 'disabled'} style="margin-top:8px">${ic('route')}${p ? 'Пересчитать план' : 'Подобрать план'}</button></section>`;
+  if (!p) return `<h1>Ваш план</h1><p class="lead">Radar найдёт время для всех визитов и сгруппирует их в как можно меньше поездок.</p>${checklist}`;
+  return `<h1>Ваш план</h1>
+    ${changed ? `<div class="note info">${ic('refresh')}<div><p>Параметры изменились после расчёта.</p><button class="btn btn-primary" data-act="plan">Пересчитать</button></div></div>` : ''}
+    ${planView(p)}
+    <details class="more" style="margin-bottom:14px"><summary>${ic('edit')}Параметры подбора ${ic('chev', 'chev')}</summary><div class="in" style="padding:0">${checklist.replace('<section class="card">', '<section style="padding:0 14px 14px">')}</div></details>`;
+}
+function planView(p) {
+  const total = state.requests.length, n = p.visits.length;
+  if (!n) return `<section class="card"><div class="empty"><div class="art" style="background:var(--warn-soft);color:var(--warn)">${ic('alert')}</div><h2>Не получилось составить план</h2><p>Попробуйте расширить период, удобные часы или список филиалов.</p></div>
+    ${p.sameAddress ? sameAddrNote(p) : ''}${missingList(p)}</section>`;
+  const byDay = []; for (const v of p.visits) { const last = byDay.at(-1); if (last && last.day === v.day) last.items.push(v); else byDay.push({ day: v.day, items: [v] }); }
+  const first = p.visits[0];
+  return `<section class="card hero">
+      <h2>${n === total ? 'Все визиты уместились' : `Нашлось время для ${n} из ${total}`}</h2>
+      <p>${byDay.length === 1 ? 'Всё за одну поездку' : `За ${byDay.length} ${plural(byDay.length, 'поездку', 'поездки', 'поездок')}`} · первая — ${fmtLong(first.day).toLowerCase()}</p>
+      <div class="stats"><div class="stat"><b>${n}</b><span>${plural(n, 'визит', 'визита', 'визитов')}</span></div><div class="stat"><b>${byDay.length}</b><span>${plural(byDay.length, 'день', 'дня', 'дней')}</span></div><div class="stat"><b>${p.waiting ? durShort(p.waiting) : '0'}</b><span>ожидания</span></div></div>
+    </section>
+    ${p.interrupted ? `<div class="note info">${ic('info')}<p>Вариантов очень много — показан лучший из найденных за отведённое время.</p></div>` : ''}
+    ${state.data?.demo ? `<div class="note info">${ic('spark')}<p>Это пример на демо-данных. Загрузите настоящее расписание, чтобы записаться.</p></div>` : ''}
+    ${byDay.map(d => dayCard(d)).join('')}
+    ${p.missing.length ? `<section class="card miss"><h2 style="margin-bottom:6px">Не вошли в план</h2>${missingList(p)}${p.sameAddress ? sameAddrNote(p) : ''}</section>` : ''}
+    <section class="card"><h2 style="margin-bottom:4px">Что дальше</h2><p class="muted small" style="margin:0 0 12px">Свободное время быстро разбирают — запишитесь сразу.</p>
+      <div class="btns"><a class="btn btn-primary" href="https://lk.fdoctor.ru/record" target="_blank" rel="noopener">${ic('ext')}Записаться в кабинете</a>
+      <button class="btn" data-act="copy-plan">${ic('copy')}Скопировать план</button>
+      <button class="btn" data-act="ics">${ic('download')}Файл календаря</button></div></section>`;
+}
+function dayCard(d) {
+  const it = d.items, from = it[0].start, to = it.at(-1).end;
+  const dt = new Date(d.day + 'T12:00:00Z');
+  return `<section class="card dayc"><div class="dh"><div class="cal" aria-hidden="true"><i>${dt.toLocaleDateString('ru', { weekday: 'short', timeZone: 'UTC' })}</i><b>${dt.getUTCDate()}</b></div>
+    <div class="grow"><div class="t">${fmtLong(d.day)}</div><div class="s">${ic('pin')}${esc(branchName(it[0].branch))}<span aria-hidden="true">·</span><span class="num">${clock(from)}–${clock(to)}</span></div></div>
+    <span class="badge pri num">${it.length}</span></div>
+    <ol class="tl">${it.map((v, i) => {
+      const gap = i ? v.start - it[i - 1].end : 0;
+      const meta = [];
+      if (v.rating != null && v.branch !== 'manual') meta.push(`<span class="badge ${v.relaxedRating ? 'warn' : ''}">${ic('star')}${String(v.rating).replace('.', ',')}${v.relaxedRating ? ' · ниже желаемого' : ''}</span>`);
+      if (v.experience != null && v.branch !== 'manual') meta.push(`<span class="badge">${ic('award')}${v.experience} ${plural(v.experience, 'год', 'года', 'лет')}</span>`);
+      meta.push(`<a class="badge info" href="${gcal(v)}" target="_blank" rel="noopener" style="text-decoration:none">${ic('calplus')}В календарь</a>`);
+      return (i ? `<li class="gap" aria-label="Пауза">${gap > 0 ? `${ic('coffee')} пауза ${durTxt(gap)}` : 'сразу следом'}</li>` : '') +
+        `<li class="vis"><div class="tm">${clock(v.start)}<small>${clock(v.end)}</small></div><div class="bd" style="border-color:${avaColor(v.title)[1]}"><div class="t">${esc(v.title)}</div><div class="d">${esc(v.doctor)}</div><div class="m">${meta.join('')}</div></div></li>`;
+    }).join('')}</ol></section>`;
+}
+function missingList(p) {
+  return `<ul class="list">${p.missing.map(m => `<li class="item">${ava(m.title)}<div class="grow"><div class="t">${esc(m.title)}</div><div class="s" style="display:block">${esc(m.reason)}</div></div><button class="icon-btn" data-act="edit" data-id="${m.id}" aria-label="Настроить ${esc(m.title)}">${ic('edit')}</button></li>`).join('')}</ul>`;
+}
+function sameAddrNote(p) {
+  const s = p.sameAddress;
+  return `<div class="note ok" style="margin:12px 0 0">${ic('pin')}<div><p>Если добавить <b>${s.branches.map(b => esc(branchName(b))).join(', ')}</b> (тот же адрес), получится ${s.count} ${plural(s.count, 'визит', 'визита', 'визитов')} за ${s.days} ${plural(s.days, 'день', 'дня', 'дней')}.</p><button class="btn btn-primary" data-act="add-branches" data-b="${esc(s.branches.join('|'))}">Добавить и пересчитать</button></div></div>`;
+}
+function gcal(v) {
+  const f = (d, m) => d.replaceAll('-', '') + 'T' + clock(m).replace(':', '') + '00';
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: v.title + ' — Фэмили Доктор', dates: `${f(v.day, v.start)}/${f(v.day, v.end)}`, ctz: 'Europe/Moscow', details: `Врач: ${v.doctor}\nЗапланировано в Medical Radar`, location: branchName(v.branch) });
+  return 'https://calendar.google.com/calendar/render?' + q;
+}
+function planText(p) {
+  const lines = ['План визитов — Medical Radar', ''];
+  let day = '';
+  for (const v of p.visits) {
+    if (v.day !== day) { day = v.day; lines.push(`${fmtLong(v.day)} — ${branchName(v.branch)}`); }
+    lines.push(`  ${clock(v.start)}–${clock(v.end)}  ${v.title} · ${v.doctor}`);
+  }
+  if (p.missing.length) { lines.push('', 'Не вошли:'); p.missing.forEach(m => lines.push(`  ${m.title} — ${m.reason}`)); }
+  return lines.join('\n');
+}
+function icsFile(p) {
+  const f = (d, m) => d.replaceAll('-', '') + 'T' + clock(m).replace(':', '') + '00';
+  const ev = p.visits.map(v => ['BEGIN:VEVENT', `UID:${v.day}-${v.start}-${v.request}@medical-radar`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, `DTSTART;TZID=Europe/Moscow:${f(v.day, v.start)}`, `DTEND;TZID=Europe/Moscow:${f(v.day, v.end)}`, `SUMMARY:${v.title}`, `DESCRIPTION:Врач: ${v.doctor}`, `LOCATION:${branchName(v.branch)}`, 'END:VEVENT'].join('\r\n'));
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Medical Radar//RU', ...ev, 'END:VCALENDAR'].join('\r\n');
+}
+
+/* ---------- planning ---------- */
+function runPlan() {
+  ui.planning = true; render();
+  setTimeout(() => {
+    try {
+      const groups = [...dataGroups(), ...manualGroups()];
+      const known = allBranches();
+      const branches = [...known.filter(b => !state.excluded.includes(b)), 'manual'];
+      const source = { ...(state.data?.source || {}) };
+      for (const r of notLoaded()) source[r.id] = 'Расписание для этого визита ещё не загружено — обновите его на вкладке «Расписание».';
+      const input = { requests: state.requests.map(r => ({ ...r, allowRatingFallback: r.fallback })), groups, branches, availability: state.availability, from: state.from, to: state.to, now: clinicNow(), source };
+      const result = planVisits(input);
+      const info = state.data?.branches || {};
+      const addrs = new Set(branches.map(b => info[b]?.addr).filter(Boolean).map(normalize));
+      const alternatives = known.filter(b => state.excluded.includes(b) && info[b]?.addr && addrs.has(normalize(info[b].addr)));
+      if (result.visits.length < state.requests.length && alternatives.length && groups.some(g => alternatives.includes(g.branch))) {
+        const alt = planVisits({ ...input, branches: [...branches, ...alternatives] }, 1500);
+        if (alt.visits.length > result.visits.length) result.sameAddress = { branches: [...new Set(alt.visits.map(v => v.branch).filter(b => alternatives.includes(b)))], count: alt.visits.length, days: alt.days };
+      }
+      state.plan = { ...result, sig: signature(), at: new Date().toISOString() };
+      save();
+    } catch (e) { console.error(e); toast('Не удалось рассчитать план. Проверьте данные.'); }
+    ui.planning = false; render();
+  }, 60);
+}
+
+/* ---------- import / demo ---------- */
+function importText(raw) {
+  let d;
+  try { d = JSON.parse(raw.trim()); } catch (e) { return 'Не получилось прочитать данные. Скопируйте результат из кабинета целиком.'; }
+  if (d?.radar === 'request') return 'Это запрос, а не результат. Вставьте его в окне закладки в кабинете.';
+  if (d?.radar !== 'slots' || !Array.isArray(d.groups)) return 'Это не результат Medical Radar.';
+  state.data = d; save(); return '';
+}
+function makeDemo() {
+  if (!state.requests.length) state.requests = ['Терапевт', 'Кардиолог', 'Эндокринолог', 'УЗИ', 'ЭКГ'].map(t => newRequest(PRESETS.find(p => p.title === t)));
+  let seed = 20261207; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const branches = { '3': { name: 'Филиал 3', addr: 'Бутырская ул., 46' }, '7': { name: 'Филиал 7', addr: 'Ленинский пр-т, 90' }, '12': { name: 'Филиал 12', addr: 'Профсоюзная ул., 104' }, hospital: { name: 'Госпитальный центр', addr: 'Бутырская ул., 46' } };
+  const ids = Object.keys(branches);
+  const names = ['Смирнова Анна Викторовна', 'Иванов Дмитрий Сергеевич', 'Кузнецова Елена Павловна', 'Попов Михаил Игоревич', 'Васильева Ольга Николаевна', 'Соколов Павел Андреевич', 'Морозова Татьяна Геннадьевна', 'Новиков Кирилл Евгеньевич', 'Фёдорова Мария Олеговна'];
+  const dates = dateList(), groups = [];
+  state.requests.forEach((r, ri) => {
+    for (let k = 0; k < 3; k++) {
+      const e = [];
+      for (const day of dates) {
+        if (rnd() > 0.5) continue;
+        for (let t = 480; t + r.duration <= 1200; t += r.duration) if (rnd() < 0.16) e.push([day, t, r.duration]);
+      }
+      groups.push({ r: r.id, s: 'demo-' + ri, d: names[(ri * 3 + k) % names.length], b: ids[(ri + k) % ids.length], x: 1 + Math.floor(rnd() * 22), g: Math.round((4.6 + rnd() * 0.4) * 10) / 10, e });
+    }
+  });
+  state.data = { radar: 'slots', v: 1, demo: true, at: new Date().toISOString(), requested: state.requests.map(r => r.id), dates: [dates[0], dates.at(-1)], groups, branches, source: {}, partial: false };
+  state.excluded = ['hospital'];
+  save();
+}
+
+/* ---------- actions ---------- */
+const actions = {
+  tab: el => go(el.dataset.tab),
+  new: () => openEditor(),
+  edit: el => openEditor(el.dataset.id),
+  preset: el => { const p = PRESETS.find(x => x.title === el.dataset.title); state.requests.push(newRequest(p)); save(); render(); toast(`«${p.title}» добавлен`, 'Отменить', () => { state.requests.pop(); save(); render(); }); },
+  close: () => closeSheet(),
+  'sheet-bg': (el, e) => { if (e.target === el) closeSheet(); },
+  step: el => { const k = el.dataset.k, s = +el.dataset.s; const lim = k === 'duration' ? [5, 240] : [0, 120]; draft[k] = Math.min(lim[1], Math.max(lim[0], draft[k] + s)); el.parentElement.querySelector('output').textContent = draft[k] + ' мин'; },
+  dchip: el => { draft[el.dataset.name] = +el.dataset.val; renderSheet(); },
+  dswitch: el => { draft.fallback = !draft.fallback; el.setAttribute('aria-checked', draft.fallback); },
+  'save-req': () => saveDraft(),
+  del: () => {
+    const i = state.requests.findIndex(r => r.id === draft.id); if (i < 0) return;
+    const [removed] = state.requests.splice(i, 1); const manual = state.manual[removed.id]; delete state.manual[removed.id];
+    save(); closeSheet(); render();
+    toast(`«${removed.title}» удалён`, 'Вернуть', () => { state.requests.splice(i, 0, removed); if (manual) state.manual[removed.id] = manual; save(); render(); });
+  },
+  range: el => { state.from = today(); state.to = addDays(state.from, +el.dataset.n - 1); save(); render(); },
+  avp: el => { state.availability = clone(AV_PRESETS[el.dataset.k].days); save(); render(); },
+  dayon: el => { const i = +el.dataset.i; state.availability[i] = state.availability[i].length ? [] : [[480, 1260]]; save(); render(); },
+  branch: el => { const b = el.dataset.b; state.excluded = state.excluded.includes(b) ? state.excluded.filter(x => x !== b) : [...state.excluded, b]; save(); render(); },
+  'copy-req': async () => {
+    const ok = await copyText(requestPayload());
+    toast(ok ? 'Запрос скопирован. Откройте закладку «Радар» в кабинете' : 'Не удалось скопировать автоматически');
+    window.open('https://lk.fdoctor.ru/', '_blank', 'noopener');
+  },
+  'copy-bm': async () => toast(await copyText(bookmarkletHref()) ? 'Код закладки скопирован' : 'Не удалось скопировать'),
+  'bm-click': (el, e) => { e.preventDefault(); toast('Перетащите эту кнопку на панель закладок'); },
+  import: async () => {
+    const box = document.getElementById('paste-box');
+    if (!box.value.trim()) { try { box.value = await navigator.clipboard.readText(); } catch (e) {} }
+    if (!box.value.trim()) { box.focus(); toast('Вставьте результат в поле: нажмите и удерживайте → Вставить'); return; }
+    const err = importText(box.value);
+    if (err) { toast(err); return; }
+    toast('Расписание загружено'); go('plan'); runPlan();
+  },
+  'clear-data': () => { const old = state.data; state.data = null; state.plan = null; save(); render(); toast('Расписание удалено', 'Вернуть', () => { state.data = old; save(); render(); }); },
+  demo: () => { makeDemo(); go('plan'); runPlan(); },
+  plan: () => runPlan(),
+  'add-branches': el => { const add = el.dataset.b.split('|'); state.excluded = state.excluded.filter(b => !add.includes(b)); save(); runPlan(); },
+  'copy-plan': async () => toast(await copyText(planText(state.plan)) ? 'План скопирован' : 'Не удалось скопировать'),
+  ics: () => {
+    const blob = new Blob([icsFile(state.plan)], { type: 'text/calendar' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'medical-radar.ics'; document.body.appendChild(a); a.click(); a.remove();
+    toast('Файл календаря сохранён');
+  },
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const fn = actions[el.dataset.act]; if (fn) fn(el, e); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && draft) closeSheet();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.item[role=button]')) { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.d && draft) {
+    if (el.dataset.d === 'manual') { draftManual = el.value; document.getElementById('f-manual-help').innerHTML = manualHelp(parseSlots(draftManual)); }
+    else { draft[el.dataset.d] = el.value; el.style.borderColor = ''; }
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target, b = el.dataset.bind; if (!b) return;
+  if (b === 'from' && el.value) { state.from = el.value < today() ? today() : el.value; if (state.to < state.from) state.to = addDays(state.from, 13); if (state.to > addDays(state.from, 61)) state.to = addDays(state.from, 61); }
+  if (b === 'to' && el.value) state.to = el.value < state.from ? state.from : el.value > addDays(state.from, 61) ? addDays(state.from, 61) : el.value;
+  if (b === 'day') { const i = +el.dataset.i, p = +el.dataset.p, v = parseTime(el.value); if (!Number.isNaN(v)) { const iv = state.availability[i][0] || [480, 1260]; iv[p] = v; if (iv[0] >= iv[1]) { toast('Время «до» должно быть позже «с»'); } else state.availability[i] = [iv]; } }
+  save(); render();
+});
+document.addEventListener('dragstart', e => { if (e.target.id === 'bm-link') { const h = bookmarkletHref(); e.dataTransfer.setData('text/uri-list', h); e.dataTransfer.setData('text/plain', h); } });
+
+/* ---------- boot ---------- */
+(function boot() {
+  const h = location.hash.slice(1);
+  if (h === 'demo') { makeDemo(); ui.tab = 'plan'; render(); runPlan(); return; }
+  if (TABS.some(t => t[0] === h)) ui.tab = h;
+  else if (state.plan?.visits?.length) ui.tab = 'plan';
+  render();
+})();
+</script>
+</body>
+</html>
